@@ -1,4 +1,9 @@
-# 🛠️ AI Troubleshooting Assistant
+﻿# 🛠️ AI Troubleshooting Assistant
+
+[![Live Demo](https://shields.io)](https://ai-troubleshooting-assistant-egapptuogdg9doqfgemxim5.streamlit.app/)
+[![Tests](https://github.com)](https://github.com)
+
+**Try it live:** [ai-troubleshooting-assistant-egapptuogdg9doqfgemxim5.streamlit.app](https://ai-troubleshooting-assistant-egapptuogdg9doqfgemxim5.streamlit.app/)
 
 Paste an error log or an API response. The tool extracts the key signals, looks them up in a SQL-backed
 knowledge base of known issues, optionally asks a local LLM (Ollama) for hypotheses, and then **verifies every
@@ -11,21 +16,21 @@ claim against your input** before showing it. You always make the final call.
 
 ```
 raw log / API JSON
-      │
-      ▼
- 1. parser.py   – regex + json: status codes, error codes (ECONNREFUSED…), exceptions, key lines
-      │
-      ▼
- 2. kb.py       – SQLite table of 21 known issues; SQL for status/error codes, regex for text patterns
-      │
-      ▼
- 3. llm.py      – (optional) local Ollama model proposes up to 3 hypotheses as JSON, citing exact quotes
-      │
-      ▼
- 4. verify.py   – every quote must appear in the input; unknown KB ids are dropped; confidence is capped
-      │
-      ▼
- report: ✅ verified / ⚠️ partly verified / ❌ unsupported  +  “check these yourself” steps
+      â”‚
+      â–¼
+ 1. parser.py   â€“ regex + json: status codes, error codes (ECONNREFUSEDâ€¦), exceptions, key lines
+      â”‚
+      â–¼
+ 2. kb.py       â€“ SQLite table of 21 known issues; SQL for status/error codes, regex for text patterns
+      â”‚
+      â–¼
+ 3. llm.py      â€“ (optional) local Ollama model proposes up to 3 hypotheses as JSON, citing exact quotes
+      â”‚
+      â–¼
+ 4. verify.py   â€“ every quote must appear in the input; unknown KB ids are dropped; confidence is capped
+      â”‚
+      â–¼
+ report: âœ… verified / âš ï¸ partly verified / âŒ unsupported  +  â€œcheck these yourselfâ€ steps
 ```
 
 If Ollama is not running, or the model returns invalid JSON, the app falls back to rule-based results and says so.
@@ -66,8 +71,8 @@ WARN  POST /api/chat HTTP/1.1 503 14ms
 ```
 Output (abridged):
 ```
-1. [VERIFIED] (high confidence) The application cannot reach any MongoDB server …
-   ok  evidence: … ERROR MongoServerSelectionError: connect ECONNREFUSED 127.0.0.1:27017
+1. [VERIFIED] (high confidence) The application cannot reach any MongoDB server â€¦
+   ok  evidence: â€¦ ERROR MongoServerSelectionError: connect ECONNREFUSED 127.0.0.1:27017
    - check: Verify the connection string / MONGO_URI
    - check: Check mongod is running, or the Atlas cluster is up
 ```
@@ -76,8 +81,8 @@ Output (abridged):
 
 | Model claim | What the app does |
 |---|---|
-| Quotes a line that is in the input | ✅ marks it supported |
-| Quotes a line that is **not** in the input | ❌ flags it; hypothesis downgraded to *partial* or *unsupported*; confidence lowered |
+| Quotes a line that is in the input | âœ… marks it supported |
+| Quotes a line that is **not** in the input | âŒ flags it; hypothesis downgraded to *partial* or *unsupported*; confidence lowered |
 | Cites a knowledge-base id that does not exist | drops it and adds a note |
 | Cites no evidence at all | *unsupported*, confidence forced to low |
 
@@ -99,7 +104,7 @@ troubleshooter/
   pipeline.py              ties the steps together
   cases.py                 resolved-case storage
   cli.py                   command-line interface
-data/known_issues.json     21 seed issues (HTTP, network, MongoDB, Python, CORS, SQL…)
+data/known_issues.json     21 seed issues (HTTP, network, MongoDB, Python, CORS, SQLâ€¦)
 samples/                   example logs and API responses
 tests/test_all.py          16 tests (pytest)
 docs/AI_DEBUG_LOG_TEMPLATE.md
@@ -132,3 +137,4 @@ pipeline with a fake LLM, fallback on LLM failure, and case storage.
 
 See [`docs/AI_DEBUG_LOG_TEMPLATE.md`](docs/AI_DEBUG_LOG_TEMPLATE.md) for the format used to record bugs found
 and fixed with AI coding tools, including what the AI got wrong.
+
