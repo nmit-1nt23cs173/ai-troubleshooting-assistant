@@ -1,0 +1,318 @@
+[
+  {
+    "id": "KB-001",
+    "title": "HTTP 401 Unauthorized",
+    "category": "auth",
+    "status_code": 401,
+    "error_code": null,
+    "pattern": null,
+    "cause": "The request reached the server, but the credentials were missing, expired or invalid.",
+    "checks": [
+      "Confirm the Authorization header or API key is actually being sent",
+      "Decode the token and check its expiry (exp) and audience",
+      "Check you are using the key for the right environment (dev vs prod)"
+    ],
+    "fix": "Refresh or reissue the token/key and resend the request."
+  },
+  {
+    "id": "KB-002",
+    "title": "HTTP 403 Forbidden",
+    "category": "auth",
+    "status_code": 403,
+    "error_code": null,
+    "pattern": null,
+    "cause": "The credentials are valid, but the account or role is not allowed to perform this action.",
+    "checks": [
+      "Check the role/permissions of the account that made the call",
+      "Look for IP allowlists, WAF rules or CORS/ACL policies",
+      "Confirm the resource belongs to the same tenant or account"
+    ],
+    "fix": "Grant the required permission or use an account that has it."
+  },
+  {
+    "id": "KB-003",
+    "title": "HTTP 404 Not Found",
+    "category": "routing",
+    "status_code": 404,
+    "error_code": null,
+    "pattern": null,
+    "cause": "The URL, route or HTTP method does not exist on the server (wrong base URL, typo, missing route, or a wrong deployment).",
+    "checks": [
+      "Compare the requested path with the routes the server registers",
+      "Check the base URL, the /api prefix and any trailing slash",
+      "Confirm the expected version of the service is deployed"
+    ],
+    "fix": "Correct the URL or method, or deploy the missing route."
+  },
+  {
+    "id": "KB-004",
+    "title": "HTTP 429 Too Many Requests",
+    "category": "rate-limit",
+    "status_code": 429,
+    "error_code": null,
+    "pattern": null,
+    "cause": "The client exceeded the rate limit for its key, IP or plan.",
+    "checks": [
+      "Read the Retry-After header or retry_after field",
+      "Count how many requests the client sends per minute",
+      "Check whether a retry loop is amplifying the traffic"
+    ],
+    "fix": "Add exponential backoff, reduce request volume or batch calls, or raise the limit."
+  },
+  {
+    "id": "KB-005",
+    "title": "HTTP 500 Internal Server Error",
+    "category": "server",
+    "status_code": 500,
+    "error_code": null,
+    "pattern": null,
+    "cause": "An unhandled exception occurred on the server while processing the request.",
+    "checks": [
+      "Find the stack trace in the server logs at the same timestamp",
+      "Reproduce the request with the same payload in a test environment",
+      "Check recent deployments or configuration changes"
+    ],
+    "fix": "Fix the underlying exception shown in the stack trace and add input validation."
+  },
+  {
+    "id": "KB-006",
+    "title": "HTTP 502 Bad Gateway",
+    "category": "gateway",
+    "status_code": 502,
+    "error_code": null,
+    "pattern": null,
+    "cause": "A proxy or load balancer received an invalid response, or no response, from the upstream service.",
+    "checks": [
+      "Check that the upstream service is running and healthy",
+      "Review the proxy/load-balancer upstream configuration and ports",
+      "Look for upstream crashes or restarts around the same time"
+    ],
+    "fix": "Restore the upstream service or correct the proxy upstream address."
+  },
+  {
+    "id": "KB-007",
+    "title": "HTTP 503 Service Unavailable",
+    "category": "gateway",
+    "status_code": 503,
+    "error_code": null,
+    "pattern": null,
+    "cause": "The service is down, overloaded, or cannot reach a dependency it needs (for example its database).",
+    "checks": [
+      "Call the service health endpoint",
+      "Check the status of its dependencies (database, cache, queue)",
+      "Look for a recent deploy, restart or capacity limit"
+    ],
+    "fix": "Restore the failing dependency or add capacity."
+  },
+  {
+    "id": "KB-008",
+    "title": "HTTP 504 Gateway Timeout",
+    "category": "gateway",
+    "status_code": 504,
+    "error_code": null,
+    "pattern": null,
+    "cause": "The upstream service took longer to respond than the gateway's timeout allows.",
+    "checks": [
+      "Look for slow queries or slow downstream calls",
+      "Compare the gateway timeout with the upstream's typical latency",
+      "Check CPU/memory pressure on the upstream"
+    ],
+    "fix": "Optimise the slow operation or increase the timeout where appropriate."
+  },
+  {
+    "id": "KB-009",
+    "title": "Connection refused (ECONNREFUSED)",
+    "category": "network",
+    "status_code": null,
+    "error_code": "ECONNREFUSED",
+    "pattern": null,
+    "cause": "Nothing is listening on the target host and port, so the connection was actively refused.",
+    "checks": [
+      "Check the target service is running",
+      "Verify the host and port in the config or environment variable",
+      "In Docker, use the service name instead of localhost",
+      "Check what is listening with: lsof -i :PORT or netstat -tulpn"
+    ],
+    "fix": "Start the service or correct the host/port."
+  },
+  {
+    "id": "KB-010",
+    "title": "Connection timed out (ETIMEDOUT)",
+    "category": "network",
+    "status_code": null,
+    "error_code": "ETIMEDOUT",
+    "pattern": null,
+    "cause": "The connection attempt got no answer in time: host unreachable, traffic blocked by a firewall, or a very slow network.",
+    "checks": [
+      "Try the same host and port from another machine or with curl -v",
+      "Check firewall, security-group and VPN rules",
+      "Confirm the host address is correct"
+    ],
+    "fix": "Open the network path or correct the address."
+  },
+  {
+    "id": "KB-011",
+    "title": "Connection reset (ECONNRESET)",
+    "category": "network",
+    "status_code": null,
+    "error_code": "ECONNRESET",
+    "pattern": null,
+    "cause": "The other side closed the connection abruptly: a crash, an idle timeout, or a proxy cutting the connection.",
+    "checks": [
+      "Check the server logs for a crash or restart at that time",
+      "Compare idle/keep-alive timeouts on the client, proxy and server",
+      "Check for payload-size limits"
+    ],
+    "fix": "Align timeouts, retry idempotent requests, or fix the server crash."
+  },
+  {
+    "id": "KB-012",
+    "title": "DNS lookup failed (ENOTFOUND)",
+    "category": "network",
+    "status_code": null,
+    "error_code": "ENOTFOUND",
+    "pattern": null,
+    "cause": "The hostname could not be resolved to an IP address (typo, missing DNS record, or no network).",
+    "checks": [
+      "Check the hostname spelling in the URL or env var",
+      "Run nslookup or dig on the hostname",
+      "Confirm the machine has internet or VPN access"
+    ],
+    "fix": "Correct the hostname or fix DNS."
+  },
+  {
+    "id": "KB-013",
+    "title": "Port already in use (EADDRINUSE)",
+    "category": "runtime",
+    "status_code": null,
+    "error_code": "EADDRINUSE",
+    "pattern": null,
+    "cause": "Another process is already bound to the port this application is trying to listen on.",
+    "checks": [
+      "Find the process using the port: lsof -i :PORT",
+      "Check for a previous instance of the app that did not exit",
+      "Check whether two services share the same PORT value"
+    ],
+    "fix": "Stop the old process or change the port."
+  },
+  {
+    "id": "KB-014",
+    "title": "MongoDB duplicate key (E11000)",
+    "category": "database",
+    "status_code": null,
+    "error_code": "E11000",
+    "pattern": null,
+    "cause": "An insert or update violated a unique index because a document with the same key value already exists.",
+    "checks": [
+      "Read keyValue in the error to see which field collided",
+      "Query the collection for the existing document",
+      "Decide whether the operation should be an upsert instead of an insert"
+    ],
+    "fix": "Use a unique value, an upsert, or remove the conflicting document."
+  },
+  {
+    "id": "KB-015",
+    "title": "MongoDB server unreachable",
+    "category": "database",
+    "status_code": null,
+    "error_code": null,
+    "pattern": "MongoServerSelectionError|MongoNetworkError|failed to connect to server",
+    "cause": "The application cannot reach any MongoDB server (not running, wrong connection string, or network access blocked).",
+    "checks": [
+      "Verify the connection string / MONGO_URI",
+      "Check mongod is running, or the Atlas cluster is up",
+      "On Atlas, confirm your IP is on the network access allowlist"
+    ],
+    "fix": "Start MongoDB, correct the URI, or allow the client IP."
+  },
+  {
+    "id": "KB-016",
+    "title": "Python module not found",
+    "category": "environment",
+    "status_code": null,
+    "error_code": null,
+    "pattern": "ModuleNotFoundError|No module named",
+    "cause": "The package is not installed in the Python environment that is running the script.",
+    "checks": [
+      "Run: which python (or where python) and confirm the active environment",
+      "Activate the right virtual environment",
+      "Check that the package is listed in requirements.txt"
+    ],
+    "fix": "Install it in the active environment with: pip install <package>."
+  },
+  {
+    "id": "KB-017",
+    "title": "HTML returned where JSON was expected",
+    "category": "api",
+    "status_code": null,
+    "error_code": null,
+    "pattern": "Unexpected token '?<'?|is not valid JSON|JSON\\.parse",
+    "cause": "The server returned an HTML page (often a 404, error page or login redirect) and the client tried to parse it as JSON.",
+    "checks": [
+      "Request the same URL with curl -i and read the status and Content-Type",
+      "Check for a wrong base URL or a missing route",
+      "Check whether a login or proxy page is intercepting the request"
+    ],
+    "fix": "Fix the URL or route so the API returns JSON, and check response.ok before parsing."
+  },
+  {
+    "id": "KB-018",
+    "title": "CORS policy blocked the request",
+    "category": "browser",
+    "status_code": null,
+    "error_code": null,
+    "pattern": "blocked by CORS policy|No 'Access-Control-Allow-Origin'",
+    "cause": "The server's response did not include the CORS headers needed to allow this browser origin.",
+    "checks": [
+      "Inspect the response headers for Access-Control-Allow-Origin",
+      "Check the preflight OPTIONS request is answered",
+      "Confirm the server allows the exact origin (scheme, host and port)"
+    ],
+    "fix": "Enable CORS on the server for the required origin."
+  },
+  {
+    "id": "KB-019",
+    "title": "Null or undefined value accessed",
+    "category": "code",
+    "status_code": null,
+    "error_code": null,
+    "pattern": "Cannot read propert(?:y|ies) of (?:undefined|null)|'NoneType' object",
+    "cause": "Code used a property or method on a value that was null/undefined (None), usually because data had not loaded or a key was missing.",
+    "checks": [
+      "Open the stack trace line and identify which variable is empty",
+      "Log the value just before that line",
+      "Check what the API or database actually returned"
+    ],
+    "fix": "Validate the data or add a guard before using it."
+  },
+  {
+    "id": "KB-020",
+    "title": "SQL syntax error",
+    "category": "database",
+    "status_code": null,
+    "error_code": null,
+    "pattern": "syntax error at or near|You have an error in your SQL syntax",
+    "cause": "The SQL text sent to the database is malformed (quoting, a reserved word, a missing comma or a bad parameter substitution).",
+    "checks": [
+      "Print the final SQL string that was executed",
+      "Check for reserved words and quoting around the reported position",
+      "Use parameterised queries instead of string concatenation"
+    ],
+    "fix": "Correct the query near the reported position."
+  },
+  {
+    "id": "KB-021",
+    "title": "Database authentication failed",
+    "category": "database",
+    "status_code": null,
+    "error_code": null,
+    "pattern": "password authentication failed|Access denied for user|Authentication failed",
+    "cause": "The database rejected the username or password in the connection settings.",
+    "checks": [
+      "Compare the credentials in the environment file with the database user",
+      "Check which environment (dev/prod) the app is reading",
+      "Check the user is allowed to connect from this host"
+    ],
+    "fix": "Update the credentials or the database user's access."
+  }
+]

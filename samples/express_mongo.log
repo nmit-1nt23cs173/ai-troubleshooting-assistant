@@ -1,0 +1,5 @@
+2026-12-20T10:14:02.113Z INFO  server listening on port 5000
+2026-12-20T10:14:05.402Z ERROR MongoServerSelectionError: connect ECONNREFUSED 127.0.0.1:27017
+    at Timeout._onTimeout (/app/node_modules/mongodb/lib/sdam/topology.js:312:25)
+2026-12-20T10:14:05.405Z ERROR Failed to connect to database, retrying in 5s
+2026-12-20T10:14:12.911Z WARN  POST /api/chat HTTP/1.1 503 14ms

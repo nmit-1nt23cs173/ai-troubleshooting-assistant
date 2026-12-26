@@ -1,0 +1,3 @@
+GET https://shop.example.com/api/orders 404 (Not Found)
+Uncaught (in promise) SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+    at fetchOrders (orders.js:14:22)

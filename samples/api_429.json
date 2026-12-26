@@ -1,0 +1,8 @@
+{
+  "status": 429,
+  "error": {
+    "type": "rate_limit_exceeded",
+    "message": "Rate limit exceeded: 60 requests per minute",
+    "retry_after_seconds": 30
+  }
+}
