@@ -1,4 +1,4 @@
-"""Streamlit UI:  streamlit run app.py"""
+﻿"""Streamlit UI:  streamlit run app.py"""
 from pathlib import Path
 
 import streamlit as st
@@ -20,6 +20,10 @@ def get_kb():
     return KnowledgeBase()
 
 
+def clear_report():
+    st.session_state.pop("report", None)
+
+
 st.title("🛠️ AI Troubleshooting Assistant")
 st.caption("Paste an error log or API response. The tool proposes causes, then checks every claim against your input. "
            "You make the final call.")
@@ -32,8 +36,12 @@ with st.sidebar:
     host = st.text_input("Ollama host", "http://localhost:11434", disabled=not use_llm)
     st.caption(f"Resolved cases saved so far: {len(load_cases(CASES_FILE))}")
 
-samples = {p.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "samples").glob("*"))}
-choice = st.selectbox("Load a sample", ["(paste your own)"] + list(samples))
+samples = {
+    p.name: p.read_text(encoding="utf-8")
+    for p in sorted((ROOT / "samples").glob("*"))
+    if p.is_file() and not p.name.startswith(".")
+}
+choice = st.selectbox("Load a sample", ["(paste your own)"] + list(samples), on_change=clear_report)
 text = st.text_area("Error log or API response", value=samples.get(choice, ""), height=240, key=f"input_{choice}")
 
 if st.button("Analyze", type="primary") and text.strip():
@@ -51,7 +59,7 @@ if report:
         with st.expander(f"{i + 1}. {BADGE[h['verdict']]}  ·  {h['confidence']} confidence  ·  {h['cause']}", expanded=(i == 0)):
             st.markdown("**Evidence quoted from your input**")
             for e in h["evidence"]:
-                st.markdown(f"{'✅' if e['supported'] else '❌'} `{e['quote']}`")
+                st.markdown(f"{'✅' if e['supported'] else '❌'} {e['quote']}")
             if h["next_checks"]:
                 st.markdown("**Check these yourself**")
                 for c in h["next_checks"]:
@@ -74,3 +82,4 @@ if report:
             if st.form_submit_button("Save case"):
                 save_case(CASES_FILE, st.session_state.input_text, report["hypotheses"][idx]["cause"], verdict, notes)
                 st.success("Saved to data/resolved_cases.jsonl")
+                st.rerun()
