@@ -33,7 +33,7 @@ If Ollama is not running, or the model returns invalid JSON, the app falls back 
 ## Quick start
 
 ```bash
-git clone https://github.com/<your-username>/ai-troubleshooting-assistant
+git clone https://github.com/nmit-1nt23cs173/ai-troubleshooting-assistant
 cd ai-troubleshooting-assistant
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
